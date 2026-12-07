@@ -157,14 +157,14 @@ document.querySelectorAll('.gi').forEach(function(p){p.classList.toggle('hide',f
 document.querySelectorAll('.filters button').forEach(function(b){b.addEventListener('click',function(){filter(b.dataset.f)})});
 document.querySelectorAll('.cat').forEach(function(c){c.addEventListener('click',function(){filter(c.dataset.f)})});
 window.addEventListener('hashchange',show);show();
-var MAX=40,cats={masini:'masina',portrete:'portret',familie:'familie',evenimente:'eveniment'},grid=document.getElementById('grid');
-for(var n=1;n<=MAX;n++){Object.keys(cats).forEach(function(c){
+var MAX=40,EXT=['jpg','JPG','jpeg','JPEG','png','PNG','webp'],cats={masini:'masina',portrete:'portret',familie:'familie',evenimente:'eveniment'},grid=document.getElementById('grid');
+function add(c,n){
 var d=document.createElement('div');d.className='gi';d.dataset.c=c;d.style.display='none';
-var i=new Image();i.alt=c+' — Cătălin Vasile';i.loading='lazy';
+var i=new Image(),k=0;i.alt=c+' — Cătălin Vasile';
 i.onload=function(){d.style.display='';};
-i.onerror=function(){d.remove();};
-i.src='poze/'+cats[c]+n+'.jpg';d.appendChild(i);grid.appendChild(d);});}
-
+i.onerror=function(){k++;if(k<EXT.length){i.src='poze/'+cats[c]+n+'.'+EXT[k];}else{d.remove();}};
+i.src='poze/'+cats[c]+n+'.'+EXT[0];d.appendChild(i);grid.appendChild(d);}
+for(var n=1;n<=MAX;n++){Object.keys(cats).forEach(function(c){add(c,n);});}
 })();
 </script>
 </body>
