@@ -40,9 +40,9 @@ section{padding:11vh 5vw;max-width:1200px;margin:auto}
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
 .filters button{background:none;color:var(--fg);border:1px solid var(--line);padding:9px 20px;font:inherit;font-size:.68rem;letter-spacing:.25em;text-transform:uppercase;cursor:pointer;transition:.3s}
 .filters button.on,.filters button:hover{border-color:var(--acc);color:var(--acc)}
-.grid{columns:3 250px;column-gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));grid-auto-rows:240px;grid-auto-flow:dense;gap:12px}@media(max-width:720px){.grid{grid-template-columns:repeat(2,1fr);grid-auto-rows:170px;gap:8px}}
 .ph{break-inside:avoid;margin-bottom:14px;display:flex;align-items:flex-end;padding:16px;font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;color:var(--mut);background:linear-gradient(135deg,var(--bg2),color-mix(in srgb,var(--acc) 24%,var(--bg2)));border:1px solid var(--line)}
-.ph{position:relative;overflow:hidden}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph.hide{display:none}.gi{break-inside:avoid;margin-bottom:14px;line-height:0;border:1px solid var(--line);overflow:hidden}.gi.hide{display:none}.gi img{width:100%;height:auto;display:block;transition:transform .8s}.gi:hover img{transform:scale(1.03)}
+.ph{position:relative;overflow:hidden}.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph.hide{display:none}.gi{position:relative;overflow:hidden;cursor:zoom-in;border:1px solid var(--line);line-height:0;background:var(--bg2)}.gi.hide{display:none!important}.gi.wide{grid-column:span 2}.gi.tall{grid-row:span 2}.gi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s cubic-bezier(.2,.7,.2,1)}.gi:hover img{transform:scale(1.07)}.gi::after{content:attr(data-l);position:absolute;left:0;right:0;bottom:0;padding:34px 16px 14px;line-height:1.4;font-size:.62rem;letter-spacing:.3em;text-transform:uppercase;color:#f3eee4;background:linear-gradient(transparent,rgba(0,0,0,.7));opacity:0;transform:translateY(8px);transition:.4s}.gi:hover::after{opacity:1;transform:none}#lb{position:fixed;inset:0;z-index:50;background:rgba(8,7,6,.97);display:none;align-items:center;justify-content:center;flex-direction:column;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}#lb.on{display:flex;animation:in .35s ease both}#lb img{max-width:94vw;max-height:80vh;object-fit:contain;box-shadow:0 20px 80px rgba(0,0,0,.6)}#lb .cap{margin-top:16px;color:#d4b06a;font-size:.68rem;letter-spacing:.3em;text-transform:uppercase}#lb button{position:absolute;background:none;border:1px solid rgba(243,238,228,.25);color:#f3eee4;width:46px;height:46px;border-radius:50%;font-size:1.3rem;cursor:pointer;transition:.3s}#lb button:hover{border-color:#d4b06a;color:#d4b06a}#lb .x{top:calc(14px + env(safe-area-inset-top,0px));right:14px}#lb .p{left:12px;top:50%}#lb .n{right:12px;top:50%}
 .t{aspect-ratio:3/4}.w{aspect-ratio:4/3}.s{aspect-ratio:1}
 .about{display:grid;grid-template-columns:1fr 1.1fr;gap:6vw;align-items:center}
 .portrait{aspect-ratio:3/4;margin:14px;outline:1px solid var(--acc);outline-offset:14px}
@@ -139,6 +139,7 @@ footer{text-align:center;padding:30px;font-size:.64rem;letter-spacing:.25em;text
 </div>
 </section></div>
 </main>
+<div id="lb"><button class="x" aria-label="Închide">×</button><button class="p" aria-label="Înapoi">‹</button><img alt=""><div class="cap"></div><button class="n" aria-label="Înainte">›</button></div>
 <footer>© 2026 Costin-Cătălin Vasile · Photographer</footer>
 
 <script>
@@ -158,13 +159,27 @@ document.querySelectorAll('.filters button').forEach(function(b){b.addEventListe
 document.querySelectorAll('.cat').forEach(function(c){c.addEventListener('click',function(){filter(c.dataset.f)})});
 window.addEventListener('hashchange',show);show();
 var MAX=40,EXT=['jpg','JPG','jpeg','JPEG','png','PNG','webp'],cats={masini:'masina',portrete:'portret',familie:'familie',evenimente:'eveniment'},grid=document.getElementById('grid');
+var LB={masini:'Mașini',portrete:'Portrete',familie:'Familie',evenimente:'Evenimente'};
 function add(c,n){
-var d=document.createElement('div');d.className='gi';d.dataset.c=c;d.style.display='none';
+var d=document.createElement('div');d.className='gi';d.dataset.c=c;d.dataset.l=LB[c];d.style.display='none';
 var i=new Image(),k=0;i.alt=c+' — Cătălin Vasile';
-i.onload=function(){d.style.display='';};
+i.onload=function(){d.style.display='';var r=i.naturalWidth/i.naturalHeight;if(r>1.25)d.classList.add('wide');else if(r<.85)d.classList.add('tall');};
 i.onerror=function(){k++;if(k<EXT.length){i.src='poze/'+cats[c]+n+'.'+EXT[k];}else{d.remove();}};
 i.src='poze/'+cats[c]+n+'.'+EXT[0];d.appendChild(i);grid.appendChild(d);}
 for(var n=1;n<=MAX;n++){Object.keys(cats).forEach(function(c){add(c,n);});}
+
+var lb=document.getElementById('lb'),li=lb.querySelector('img'),lc=lb.querySelector('.cap'),list=[],ix=0;
+function vis(){return [].slice.call(grid.querySelectorAll('.gi')).filter(function(g){return g.style.display!=='none'&&!g.classList.contains('hide');});}
+function paint(){var g=list[ix];li.src=g.querySelector('img').src;lc.textContent=g.dataset.l+'  ·  '+(ix+1)+' / '+list.length;}
+function openLb(g){list=vis();ix=list.indexOf(g);paint();lb.classList.add('on');document.body.style.overflow='hidden';}
+function closeLb(){lb.classList.remove('on');document.body.style.overflow='';}
+function go(d){ix=(ix+d+list.length)%list.length;paint();}
+grid.addEventListener('click',function(e){var g=e.target.closest('.gi');if(g)openLb(g);});
+lb.querySelector('.x').onclick=closeLb;lb.querySelector('.p').onclick=function(e){e.stopPropagation();go(-1)};lb.querySelector('.n').onclick=function(e){e.stopPropagation();go(1)};
+lb.addEventListener('click',function(e){if(e.target===lb)closeLb();});
+document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1);});
+var sx=0;lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;},{passive:true});
+lb.addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50)go(dx<0?1:-1);});
 })();
 </script>
 </body>
